@@ -403,6 +403,12 @@ function stripNestedFunctionBlocks(block) {
   return out;
 }
 
+/** PostgreSQL identifier folding: unquoted parts are case-insensitive, quoted parts are exact. */
+function foldSqlName(name) {
+  return name.replace(/"(?:[^"]|"")+"|`[^`]+`|[^."`]+/g, (part) =>
+    /^["`]/.test(part) ? part.slice(1, -1) : part.toLowerCase());
+}
+
 /**
  * Performs structural brace-balanced & SQL-statement AST analysis to catch multi-table RLS gaps
  * and async handlers missing await without naive regex cross-statement bleed.
@@ -424,18 +430,22 @@ export function analyzeCodeAstStructure(sanitizedCode, filePath = '', cwd = '') 
       const stmtLine = stmtIdx >= 0 ? getLineNumberFromIndex(src, stmtIdx) : 1;
       if (stmtIdx >= 0) searchPos = stmtIdx + stmt.length;
 
-      const createMatch = stmt.match(/\bCREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+([\w."`]+)/i);
+      // One identifier part is "quoted", `quoted` or bare; parts are joined by dots (schema.table)
+      const ident = String.raw`((?:"(?:[^"]|"")+"|\x60[^\x60]+\x60|\w+)(?:\.(?:"(?:[^"]|"")+"|\x60[^\x60]+\x60|\w+))*)`;
+      const createMatch = stmt.match(new RegExp(String.raw`\bCREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+${ident}`, 'i'));
       if (createMatch) {
-        const displayName = createMatch[1].replace(/["`]/g, '').toLowerCase();
+        // Keep the original spelling: it is reused verbatim in generated SQL
+        const displayName = createMatch[1];
         createdTables.push({
           displayName,
-          canonicalName: normalizeSqlTableName(displayName),
+          qualifiedName: foldSqlName(displayName),
+          canonicalName: normalizeSqlTableName(foldSqlName(displayName)),
           line: stmtLine
         });
       }
-      const rlsMatch = stmt.match(/\bALTER\s+TABLE\s+(?:ONLY\s+)?([\w."`]+)\s+ENABLE\s+ROW\s+LEVEL\s+SECURITY\b/i);
+      const rlsMatch = stmt.match(new RegExp(String.raw`\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?${ident}\s+ENABLE\s+ROW\s+LEVEL\s+SECURITY\b`, 'i'));
       if (rlsMatch) {
-        const rawTarget = rlsMatch[1].replace(/["`]/g, '').toLowerCase();
+        const rawTarget = foldSqlName(rlsMatch[1]);
         rlsEnabledTables.add(rawTarget);
         rlsEnabledTables.add(normalizeSqlTableName(rawTarget));
       }
@@ -443,7 +453,7 @@ export function analyzeCodeAstStructure(sanitizedCode, filePath = '', cwd = '') 
     sqlTablesChecked = createdTables.length;
     if (createdTables.length > 1) {
       for (const tbl of createdTables) {
-        if (!rlsEnabledTables.has(tbl.displayName) && !rlsEnabledTables.has(tbl.canonicalName)) {
+        if (!rlsEnabledTables.has(tbl.qualifiedName) && !rlsEnabledTables.has(tbl.canonicalName)) {
           findings.push({
             skill: 'supabase-security-expert',
             ruleId: 'AST_SQL_TABLE_WITHOUT_RLS',

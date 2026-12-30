@@ -15,6 +15,25 @@
 import path from 'node:path';
 
 /**
+ * Returns the index just past a JS regex literal starting at `start`, or -1 if `/` is not one.
+ * `<`, `>` and `}` are deliberately not treated as regex prefixes, to stay clear of JSX tags.
+ */
+function findRegexLiteralEnd(input, start) {
+  const before = input.slice(Math.max(0, start - 40), start).trimEnd();
+  const prefixOk = before === '' || /(?:[(,=:[!&|?{;+\-*%^~]|=>|\b(?:return|typeof|case|yield|await))$/.test(before);
+  if (!prefixOk || input[start + 1] === '>') return -1;
+  let inClass = false;
+  for (let i = start + 1; i < input.length && input[i] !== '\n'; i++) {
+    const c = input[i];
+    if (c === '\\') i++;
+    else if (c === '[') inClass = true;
+    else if (c === ']') inClass = false;
+    else if (c === '/' && !inClass) return i + 1;
+  }
+  return -1;
+}
+
+/**
  * Splits source text into alternating code/trivia segments and transforms only code segments.
  * Preserves comments and string literals byte-for-byte.
  * @param {string} src
@@ -62,6 +81,18 @@ export function transformOutsideCommentsAndStrings(src, mode, transformFn) {
       continue;
     }
 
+    // Regex literals (JS/TS): their quotes and backticks must not open a string
+    if (mode === 'js' && ch === '/') {
+      const end = findRegexLiteralEnd(input, i);
+      if (end !== -1) {
+        flushCode(i);
+        out += input.slice(i, end);
+        i = end;
+        codeStart = i;
+        continue;
+      }
+    }
+
     // Python line comments # ...
     if (mode === 'py' && ch === '#') {
       flushCode(i);
@@ -104,6 +135,12 @@ export function transformOutsideCommentsAndStrings(src, mode, transformFn) {
         } else {
           i += 1;
         }
+      }
+      // A JS quote that does not close on its own line is JSX text (Don't), not a string
+      if (mode === 'js' && quote !== '`' && (i >= len || input.slice(start, i).search(/(?<!\\)\r?\n/) !== -1)) {
+        codeStart = start;
+        i = start + 1;
+        continue;
       }
       if (i < len) i += 1;
       out += input.slice(start, i);
@@ -218,12 +255,23 @@ export function applySafeAutoFixes(code, filePath = '', findings = []) {
   // 2b. React 19: `useFormState` -> `useActionState` (skip if `useActionState` is already referenced)
   //     Preserves comments and string literals byte-for-byte.
   if (['.ts', '.tsx', '.js', '.jsx'].includes(ext) && /\buseFormState\b/.test(updated) && !/\buseActionState\b/.test(updated)) {
+    // Same-length copy of the source in which only real code is marked, to skip commented-out imports
+    const codeMask = transformOutsideCommentsAndStrings(updated, 'js', (seg) => seg.replace(/[^\n]/g, '\u0001'));
+    // Only the renamed hook moves to 'react'; useFormStatus and friends must stay in 'react-dom'
     const withReactImport = updated.replace(
-      /^(\s*import\s*\{)([^}]*\buseFormState\b[^}]*)(\}\s*from\s*)['"]react-dom['"]/gm,
-      (_, open, specifiers, fromKw) => `${open}${specifiers.replace(/\buseFormState\b/g, 'useActionState')}${fromKw}'react'`
+      /^([ \t]*)import\s*\{([^}]*\buseFormState\b[^}]*)\}\s*from\s*(['"])react-dom\3(;?)/gm,
+      (match, indent, specifiers, q, semi, offset) => {
+        if (codeMask[offset + indent.length] !== '\u0001') return match;
+        const names = specifiers.split(',').map((n) => n.trim()).filter(Boolean);
+        const moved = names.filter((n) => /^useFormState\b/.test(n)).map((n) => n.replace('useFormState', 'useActionState'));
+        const kept = names.filter((n) => !/^useFormState\b/.test(n));
+        const line = (list, from) => `${indent}import { ${list.join(', ')} } from ${q}${from}${q}${semi}`;
+        return [line(moved, 'react'), ...(kept.length ? [line(kept, 'react-dom')] : [])].join('\n');
+      }
     );
+    // Member access such as ReactDOM.useFormState is left alone: react-dom has no useActionState
     const nextReact = transformOutsideCommentsAndStrings(withReactImport, 'js', (seg) =>
-      seg.replace(/\buseFormState\b/g, 'useActionState')
+      seg.replace(/(?<!(?<!\.\.)\.)\buseFormState\b/g, 'useActionState')
     );
     if (nextReact !== updated) {
       updated = nextReact;
@@ -241,7 +289,7 @@ export function applySafeAutoFixes(code, filePath = '', findings = []) {
       const m = f.name.match(/SQL Table '([^']+)'/i);
       if (m && m[1]) {
         const tbl = m[1].trim();
-        const alreadyPresent = new RegExp(`ALTER\\s+TABLE\\s+(?:ONLY\\s+)?${tbl.replace(/\./g, '\\.')}\\s+ENABLE\\s+ROW\\s+LEVEL\\s+SECURITY`, 'i').test(updated);
+        const alreadyPresent = new RegExp(`ALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?(?:ONLY\\s+)?${tbl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+ENABLE\\s+ROW\\s+LEVEL\\s+SECURITY`, 'i').test(updated);
         if (!alreadyPresent && !rlsTablesToFix.includes(tbl)) {
           rlsTablesToFix.push(tbl);
         }

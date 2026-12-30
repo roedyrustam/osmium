@@ -194,21 +194,34 @@ switch (command) {
     if (writeMode && fixResult.changed) {
       await fs.writeFile(resolvedTarget, fixResult.code, 'utf8');
     }
+    // Findings that survive the fix must be reported: "nothing to fix" does not mean "nothing wrong"
+    const { findings: remainingFindings } = fixResult.changed
+      ? await evaluateContextualSkillGuards({ code: fixResult.code, filePath: resolvedTarget, cwd: process.cwd() })
+      : evalReport;
     if (jsonMode) {
       console.log(JSON.stringify({
         file: targetFile,
         written: writeMode && fixResult.changed,
         changed: fixResult.changed,
         appliedFixes: fixResult.appliedFixes,
-        diff: fixResult.diff
+        diff: fixResult.diff,
+        remainingFindings
       }, null, 2));
     } else if (!fixResult.changed) {
-      console.log(`✅ No safe auto-fixes needed for ${targetFile}`);
+      console.log(remainingFindings.length
+        ? `⚠️  No automatic fix available for ${targetFile}`
+        : `✅ No safe auto-fixes needed for ${targetFile}`);
     } else {
       console.log(fixResult.diff);
       console.log(writeMode
         ? `\n✅ Applied ${fixResult.appliedFixes.length} safe fix(es) to ${targetFile}`
         : `\nℹ️  Preview only. Re-run with --write to apply ${fixResult.appliedFixes.length} safe fix(es).`);
+    }
+    if (!jsonMode && remainingFindings.length) {
+      console.log(`\n⚠️  ${remainingFindings.length} finding(s) need manual review${fixResult.changed && !writeMode ? ' even after these fixes' : ''}:`);
+      for (const f of remainingFindings) {
+        console.log(`  • [${f.severity}] ${f.ruleId}${f.line ? ` (line ${f.line})` : ''}: ${f.name}`);
+      }
     }
     break;
   }

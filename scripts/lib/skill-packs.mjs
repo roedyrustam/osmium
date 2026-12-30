@@ -106,15 +106,15 @@ export async function detectRecommendedPacks(workspaceDir = process.cwd()) {
       const pkg = JSON.parse(await fs.readFile(pkgPath, 'utf8'));
       const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
       const keys = Object.keys(deps).join(' ').toLowerCase();
-      if (/\b(next|react|vue|svelte|astro|tailwind|hono|prisma|drizzle)\b/.test(keys)) {
+      if (/\b(next|react|vue|svelte|astro|tailwind(css)?|hono|prisma|drizzle)\b/.test(keys)) {
         recommended.add('fullstack');
         signals.push('package.json web/fullstack deps');
       }
-      if (/\b(expo|react-native|three|@tauri-apps)\b/.test(keys)) {
+      if (/\b(expo|react-native|three)\b|@tauri-apps\//.test(keys)) {
         recommended.add('mobile-3d');
         signals.push('package.json mobile/3D deps');
       }
-      if (/\b(@modelcontextprotocol|ai|openai|@google\/genai|anthropic)\b/.test(keys)) {
+      if (/\b(ai|openai|anthropic)\b|@modelcontextprotocol\/|@google\/genai\b/.test(keys)) {
         recommended.add('ai-mcp');
         signals.push('package.json AI/MCP deps');
       }
