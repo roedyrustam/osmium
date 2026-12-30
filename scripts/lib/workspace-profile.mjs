@@ -93,11 +93,11 @@ export async function generateWorkspaceProfile(targetDir = process.cwd(), option
     .map((s) => resolveSkillAlias(s).canonical);
 
   const prioritized = new Set();
+  // Insertion order is priority order: whatever exceeds maxSkills is cut from the end.
   for (const s of pinned) prioritized.add(s);
-  for (const s of detection.recommendedSkills) {
-    if (!CORE_BASELINE_SKILLS.includes(s)) prioritized.add(s);
-  }
   for (const c of CORE_BASELINE_SKILLS) prioritized.add(c);
+  for (const s of options.signalSkills || []) prioritized.add(s);
+  for (const s of detection.recommendedSkills) prioritized.add(s);
 
   const activeSkills = [...prioritized].slice(0, maxSkills).sort();
   const rawTier = String(options.tier || existing?.modelTier || 'balanced').toLowerCase().trim();
@@ -148,22 +148,17 @@ export async function syncWorkspaceProfileWithGitDiff(targetDir = process.cwd(),
     }
   }
 
+  const signalSkills = GIT_FILE_SKILL_SIGNALS
+    .filter((sig) => changedFiles.some((file) => sig.regex.test(file)))
+    .flatMap((sig) => sig.skills);
+
   const nextProfile = await generateWorkspaceProfile(resolvedDir, {
     tier: options.tier || existing?.modelTier,
     pinnedSkills: existing?.pinnedSkills || [],
-    maxSkills: options.maxSkills || 18
+    maxSkills: options.maxSkills || 18,
+    signalSkills
   });
 
-  const merged = new Set(nextProfile.activeSkills);
-  for (const file of changedFiles) {
-    for (const sig of GIT_FILE_SKILL_SIGNALS) {
-      if (sig.regex.test(file)) {
-        for (const s of sig.skills) merged.add(s);
-      }
-    }
-  }
-
-  nextProfile.activeSkills = [...merged].slice(0, options.maxSkills || 18).sort();
   nextProfile.toolProfile = inferToolProfileFromStacks(nextProfile.detectedStacks, nextProfile.activeSkills);
 
   const nextSet = new Set(nextProfile.activeSkills);

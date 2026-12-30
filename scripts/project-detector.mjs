@@ -169,7 +169,7 @@ export async function detectProjectStack(targetDir = process.cwd()) {
     detectedStacks.add('Node.js / JavaScript');
 
     for (const [depPattern, skills] of Object.entries(NPM_DEPENDENCY_MAP)) {
-      const match = Object.keys(allDeps).find(k => k === depPattern || k.startsWith(depPattern));
+      const match = Object.keys(allDeps).find(k => k === depPattern || (depPattern.endsWith('/') && k.startsWith(depPattern)));
       if (match) {
         for (const s of skills) {
           recommendedSkills.add(s);
