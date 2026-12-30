@@ -75,7 +75,8 @@ export function resolveWorkerModelAssignment(workerSpec, subagentId, profile) {
     return {
       assignedModel: 'gemini-4-pro',
       fallbackModel: 'gemini-3.8-flash',
-      anthropicModel: 'claude-sonnet-5-5-high',
+      anthropicModel: 'claude-sonnet-5-5',
+      anthropicEffort: 'high',
       anthropicFallback: 'claude-opus-4-6',
       modelTier: 'HIGH'
     };
@@ -84,7 +85,8 @@ export function resolveWorkerModelAssignment(workerSpec, subagentId, profile) {
     return {
       assignedModel: 'gemini-4-argon-medium',
       fallbackModel: 'gemini-3.8-flash',
-      anthropicModel: 'claude-opus-5-5-medium',
+      anthropicModel: 'claude-opus-5-5',
+      anthropicEffort: 'medium',
       anthropicFallback: 'claude-opus-4-6',
       modelTier: 'MEDIUM'
     };
@@ -93,7 +95,8 @@ export function resolveWorkerModelAssignment(workerSpec, subagentId, profile) {
     return {
       assignedModel: 'gemini-4-neon-medium',
       fallbackModel: 'gemini-3.8-flash',
-      anthropicModel: 'claude-opus-5-5-medium',
+      anthropicModel: 'claude-opus-5-5',
+      anthropicEffort: 'medium',
       anthropicFallback: 'claude-opus-4-6',
       modelTier: 'MEDIUM'
     };
@@ -101,7 +104,8 @@ export function resolveWorkerModelAssignment(workerSpec, subagentId, profile) {
   return {
     assignedModel: 'gemini-4-hydrogen-medium',
     fallbackModel: 'gemini-3.8-flash',
-    anthropicModel: 'claude-opus-5-5-medium',
+    anthropicModel: 'claude-opus-5-5',
+    anthropicEffort: 'medium',
     anthropicFallback: 'claude-opus-4-6',
     modelTier: 'MEDIUM'
   };

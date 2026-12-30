@@ -233,7 +233,7 @@ export const AI_MCP_GUARD_RULES = Object.freeze({
       severity: 'WARN',
       name: 'Extended Thinking Enabled Without Explicit Budget Tokens Limit',
       regex: /thinking\s*:\s*\{\s*type\s*:\s*['"]enabled['"]\s*\}(?![\s\S]{0,50}?\bbudget_tokens\b)/,
-      remediation: 'Specify budget_tokens when enabling extended thinking on frontier models (e.g. Claude Sonnet 5.5) to control latency and token costs.'
+      remediation: 'Use thinking: { type: "adaptive" } with output_config.effort on Claude 4.7+ (manual budgets return 400). Set budget_tokens only on older extended-thinking models.'
     },
     {
       id: 'FRONTIER_AI_HARDCODED_UNFALLBACKABLE_MODEL',

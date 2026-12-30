@@ -68,7 +68,8 @@ async function invokeSingleHttpCall({
   apiKey,
   baseUrl,
   fetchImpl,
-  timeoutMs
+  timeoutMs,
+  effort
 }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -93,7 +94,9 @@ async function invokeSingleHttpCall({
       headers['anthropic-version'] = '2023-06-01';
       bodyPayload = {
         model,
-        max_tokens: 2048,
+        // Thinking tokens count against max_tokens, so leave room for the answer
+        max_tokens: 16000,
+        ...(effort ? { output_config: { effort } } : {}),
         ...(systemPrompt ? { system: systemPrompt } : {}),
         messages: [{ role: 'user', content: prompt }]
       };
@@ -158,7 +161,8 @@ export async function callHttpLlmProvider({
   apiKey,
   baseUrl,
   fetchImpl = globalThis.fetch,
-  timeoutMs = 20_000
+  timeoutMs = 20_000,
+  effort
 }) {
   if (typeof fetchImpl !== 'function') {
     throw new Error('No fetch implementation available for HTTP LLM backend.');
@@ -178,7 +182,8 @@ export async function callHttpLlmProvider({
       apiKey: resolvedKey,
       baseUrl,
       fetchImpl,
-      timeoutMs
+      timeoutMs,
+      effort
     });
     return {
       text: primaryRes.text,
@@ -196,7 +201,8 @@ export async function callHttpLlmProvider({
         apiKey: resolvedKey,
         baseUrl,
         fetchImpl,
-        timeoutMs
+        timeoutMs,
+        effort
       });
       return {
         text: fallbackRes.text,
@@ -311,6 +317,7 @@ export async function executeWorkerWithBackend({
       backend,
       model: targetModel,
       fallbackModel: targetFallback,
+      effort: modelAssignment.anthropicEffort,
       prompt,
       systemPrompt: `You are ${workerSpec.name} enforcing Sovereign Anti-Slop rules. Output complete code without placeholders.`,
       apiKey: options.apiKey,

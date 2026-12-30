@@ -345,12 +345,11 @@ export async function optimizeThinkingBudget(task, options = {}) {
 
   const providerConfigs = {
     anthropic: {
-      model: analysis.tier === 'LOW' ? 'claude-opus-4-6' : analysis.tier === 'MODERATE' ? 'claude-opus-5-5-medium' : 'claude-sonnet-5-5-high',
+      model: analysis.tier === 'LOW' ? 'claude-opus-4-6' : analysis.tier === 'MODERATE' ? 'claude-opus-5-5' : 'claude-sonnet-5-5',
       fallbackModel: 'claude-opus-4-6',
-      thinking: {
-        type: 'enabled',
-        budget_tokens: allocatedBudget
-      }
+      // Claude 4.7+ rejects manual budgets (400); depth is steered by effort instead
+      thinking: { type: 'adaptive' },
+      output_config: { effort: analysis.reasoningEffort }
     },
     google_gemini: {
       model: (analysis.tier === 'CRITICAL' || analysis.tier === 'HIGH')
@@ -454,7 +453,7 @@ Examples:
 
     console.log('🌐 Multi-Provider Reasoning Payloads:');
     console.log(`  • Google Gemini : { reasoningConfig: { thinkingBudget: ${res.allocatedBudgetTokens} } }`);
-    console.log(`  • Anthropic     : { thinking: { type: "enabled", budget_tokens: ${res.allocatedBudgetTokens} } }`);
+    console.log(`  • Anthropic     : { thinking: { type: "adaptive" }, output_config: { effort: "${res.providerConfigs.anthropic.output_config.effort}" } }`);
     console.log(`  • OpenAI        : { reasoning_effort: "${res.providerConfigs.openai.reasoning_effort}" }\n`);
 
     if (res.autoBoundSkills?.length > 0) {

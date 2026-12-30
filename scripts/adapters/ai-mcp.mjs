@@ -92,7 +92,7 @@ export const aiMcpAdapter = {
               fast: 'grok-4-7-high-fast',
               balanced: 'gemini-4-argon-medium',
               balancedFallback: 'gemini-3.8-flash',
-              deep: 'claude-sonnet-5-5-high',
+              deep: 'claude-sonnet-5-5',
               deepFallback: 'claude-opus-4-6'
             }
           }
