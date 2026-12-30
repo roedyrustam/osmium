@@ -54,7 +54,7 @@ export const aiMcpAdapter = {
             findings.push({
               severity: 'WARN',
               rule: 'LEGACY_MODEL_TIER',
-              message: 'Upgrade legacy model identifier to Late-2026 Frontier Matrix (Gemini 4 Argon/Pro -> fallback Gemini 3.8 Flash; Claude Sonnet/Opus 5.5 -> fallback Claude Opus 4.6; Grok 4.7; GPT-5.6 Sol).'
+              message: 'Upgrade legacy model identifier to Late-2026 Frontier Matrix (Gemini 4 Argon/Pro -> fallback Gemini 3.8 Flash; Claude Sonnet/Opus 5.5 -> fallback Claude Opus 5.5; Grok 4.7; GPT-5.6 Sol).'
             });
           }
           if (/new Date\(\)|Date\.now\(\)/.test(code) && /systemPrompt|system:/i.test(code)) {
@@ -68,7 +68,7 @@ export const aiMcpAdapter = {
         return {
           engine: 'vibes-ai-mcp-verifier',
           protocolCompliance: ['MCP v1.x (2024-11-05)', 'A2A Agent Card v1.0', 'KV-Cache Deterministic Prefix'],
-          fallbackGuarantee: 'Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 4.6',
+          fallbackGuarantee: 'Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 5.5',
           passed: findings.filter(f => f.severity === 'HIGH' || f.severity === 'CRITICAL').length === 0,
           findingsCount: findings.length,
           findings
@@ -92,8 +92,8 @@ export const aiMcpAdapter = {
               fast: 'grok-4-7-high-fast',
               balanced: 'gemini-4-argon-medium',
               balancedFallback: 'gemini-3.8-flash',
-              deep: 'claude-sonnet-5-5',
-              deepFallback: 'claude-opus-4-6'
+              deep: 'claude-sonnet-5-6',
+              deepFallback: 'claude-opus-5-5'
             }
           }
         };

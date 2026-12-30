@@ -2788,8 +2788,8 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     assert.equal(resolveWorkerModelAssignment({ skill: 'anti-slop', name: 'Lint', thinkingBudget: 1024 }, 'quality-guardian', { id: 'speed' }).assignedModel, 'gemini-4-carbon');
     assert.equal(resolveWorkerModelAssignment({ skill: 'mcp-server-architect', name: 'MCP', thinkingBudget: 8192 }, 'ai-mcp-engineer', { id: 'balanced' }).assignedModel, 'gemini-4-neon-medium');
     assert.equal(resolveWorkerModelAssignment({ skill: 'senior-frontend', name: 'Frontend', thinkingBudget: 8192 }, 'fullstack-craftsman', { id: 'balanced' }).assignedModel, 'gemini-4-hydrogen-medium');
-    assert.equal(resolveWorkerModelAssignment({ skill: 'senior-frontend', name: 'Frontend', thinkingBudget: 8192 }, 'fullstack-craftsman', { id: 'balanced' }).anthropicModel, 'claude-opus-5-5');
-    assert.equal(resolveWorkerModelAssignment({ skill: 'doku-payment-gateway', name: 'FinTech', thinkingBudget: 32768 }, 'fintech-payment-sentinel', { id: 'deep' }).anthropicModel, 'claude-sonnet-5-5');
+    assert.equal(resolveWorkerModelAssignment({ skill: 'senior-frontend', name: 'Frontend', thinkingBudget: 8192 }, 'fullstack-craftsman', { id: 'balanced' }).anthropicModel, 'claude-opus-5-6');
+    assert.equal(resolveWorkerModelAssignment({ skill: 'doku-payment-gateway', name: 'FinTech', thinkingBudget: 32768 }, 'fintech-payment-sentinel', { id: 'deep' }).anthropicModel, 'claude-sonnet-5-6');
     assert.equal(resolveWorkerModelAssignment({ skill: 'database-orm-expert', name: 'Database', thinkingBudget: 12288 }, 'data-rag-architect', { id: 'balanced' }).assignedModel, 'gemini-4-argon-medium');
 
     const cascadeSwarm = await dispatchSwarm('Build React dashboard with Postgres RLS', { concurrency: 2, reasoning: 'balanced' });

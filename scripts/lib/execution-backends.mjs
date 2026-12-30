@@ -307,10 +307,10 @@ export async function executeWorkerWithBackend({
 
   if (backend === 'gemini-api' || backend === 'anthropic-api' || backend === 'openai-api' || backend === 'ollama') {
     const targetModel = backend === 'anthropic-api'
-      ? (modelAssignment.anthropicModel || 'claude-opus-4-6')
+      ? (modelAssignment.anthropicModel || 'claude-opus-5-6')
       : (options.model || modelAssignment.assignedModel);
     const targetFallback = backend === 'anthropic-api'
-      ? (modelAssignment.anthropicFallback || 'claude-opus-4-6')
+      ? (modelAssignment.anthropicFallback || 'claude-opus-5-5')
       : (modelAssignment.fallbackModel || 'gemini-3.8-flash');
 
     const llmRes = await callHttpLlmProvider({

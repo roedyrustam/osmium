@@ -115,8 +115,8 @@ export const BUDGET_TIERS = {
     minScore: 26,
     maxScore: 55,
     thinkingBudgetTokens: 8192,
-    primaryModel: 'Google Gemini 4 Neon Medium / Google Gemini 4 Hydrogen Medium / Google Gemini 4 Argon Medium / OpenAI GPT-5.6 Sol Medium / Anthropic Claude Opus 5.5 Medium',
-    fallbackModel: 'Google Gemini 3.8 Flash / Anthropic Claude Opus 4.6',
+    primaryModel: 'Google Gemini 4 Neon Medium / Google Gemini 4 Hydrogen Medium / Google Gemini 4 Argon Medium / OpenAI GPT-5.6 Sol Medium / Anthropic Claude Opus 5.6 Medium',
+    fallbackModel: 'Google Gemini 3.8 Flash / Anthropic Claude Opus 5.5',
     reasoningEffort: 'medium',
     description: 'Standard cognitive depth for fullstack features, component construction, and CRUD APIs.'
   },
@@ -127,8 +127,8 @@ export const BUDGET_TIERS = {
     minScore: 56,
     maxScore: 80,
     thinkingBudgetTokens: 32768,
-    primaryModel: 'Anthropic Claude Sonnet 5.5 High / Anthropic Claude Fable 5.1 High',
-    fallbackModel: 'Anthropic Claude Opus 4.6 / Google Gemini 3.8 Flash',
+    primaryModel: 'Anthropic Claude Sonnet 5.6 High / Anthropic Claude Fable 5.1 High',
+    fallbackModel: 'Anthropic Claude Opus 5.5 / Google Gemini 3.8 Flash',
     reasoningEffort: 'high',
     description: 'High-depth reasoning for security audits, billing FSM, payment gateways, and architectural refactoring.'
   },
@@ -139,8 +139,8 @@ export const BUDGET_TIERS = {
     minScore: 81,
     maxScore: 100,
     thinkingBudgetTokens: 65536,
-    primaryModel: 'Google Gemini 4 Pro / Anthropic Claude Sonnet 5.5 High / Muse Wonder High',
-    fallbackModel: 'Google Gemini 3.8 Flash / Anthropic Claude Opus 4.6',
+    primaryModel: 'Google Gemini 4 Pro / Anthropic Claude Sonnet 5.6 High / Muse Wonder High',
+    fallbackModel: 'Google Gemini 3.8 Flash / Anthropic Claude Opus 5.5',
     reasoningEffort: 'high',
     description: 'Maximum test-time compute for mathematical formal verification, PQC, and zero-loss distributed sagas.'
   }
@@ -345,8 +345,8 @@ export async function optimizeThinkingBudget(task, options = {}) {
 
   const providerConfigs = {
     anthropic: {
-      model: analysis.tier === 'LOW' ? 'claude-opus-4-6' : analysis.tier === 'MODERATE' ? 'claude-opus-5-5' : 'claude-sonnet-5-5',
-      fallbackModel: 'claude-opus-4-6',
+      model: analysis.tier === 'LOW' ? 'claude-opus-5-6' : analysis.tier === 'MODERATE' ? 'claude-opus-5-6' : 'claude-sonnet-5-6',
+      fallbackModel: 'claude-opus-5-5',
       // Claude 4.7+ rejects manual budgets (400); depth is steered by effort instead
       thinking: { type: 'adaptive' },
       output_config: { effort: analysis.reasoningEffort }

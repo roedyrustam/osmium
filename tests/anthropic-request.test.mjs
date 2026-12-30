@@ -19,7 +19,7 @@ test('Claude requests send a plain model ID with effort as a separate field', as
       return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text: 'ok' }] }) };
     }
   });
-  assert.equal(body.model, 'claude-sonnet-5-5');
+  assert.equal(body.model, 'claude-sonnet-5-6');
   assert.deepEqual(body.output_config, { effort: 'high' });
   assert.equal(body.thinking, undefined);
 });

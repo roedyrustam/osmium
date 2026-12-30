@@ -62,8 +62,8 @@ export function resolveWorkerModelAssignment(workerSpec, subagentId, profile) {
     return {
       assignedModel: 'gemini-4-carbon',
       fallbackModel: 'gemini-3.8-flash',
-      anthropicModel: 'claude-opus-4-6',
-      anthropicFallback: 'claude-opus-4-6',
+      anthropicModel: 'claude-opus-5-6',
+      anthropicFallback: 'claude-opus-5-5',
       modelTier: 'HIGH_FAST'
     };
   }
@@ -75,9 +75,9 @@ export function resolveWorkerModelAssignment(workerSpec, subagentId, profile) {
     return {
       assignedModel: 'gemini-4-pro',
       fallbackModel: 'gemini-3.8-flash',
-      anthropicModel: 'claude-sonnet-5-5',
+      anthropicModel: 'claude-sonnet-5-6',
       anthropicEffort: 'high',
-      anthropicFallback: 'claude-opus-4-6',
+      anthropicFallback: 'claude-opus-5-5',
       modelTier: 'HIGH'
     };
   }
@@ -85,9 +85,9 @@ export function resolveWorkerModelAssignment(workerSpec, subagentId, profile) {
     return {
       assignedModel: 'gemini-4-argon-medium',
       fallbackModel: 'gemini-3.8-flash',
-      anthropicModel: 'claude-opus-5-5',
+      anthropicModel: 'claude-opus-5-6',
       anthropicEffort: 'medium',
-      anthropicFallback: 'claude-opus-4-6',
+      anthropicFallback: 'claude-opus-5-5',
       modelTier: 'MEDIUM'
     };
   }
@@ -95,18 +95,18 @@ export function resolveWorkerModelAssignment(workerSpec, subagentId, profile) {
     return {
       assignedModel: 'gemini-4-neon-medium',
       fallbackModel: 'gemini-3.8-flash',
-      anthropicModel: 'claude-opus-5-5',
+      anthropicModel: 'claude-opus-5-6',
       anthropicEffort: 'medium',
-      anthropicFallback: 'claude-opus-4-6',
+      anthropicFallback: 'claude-opus-5-5',
       modelTier: 'MEDIUM'
     };
   }
   return {
     assignedModel: 'gemini-4-hydrogen-medium',
     fallbackModel: 'gemini-3.8-flash',
-    anthropicModel: 'claude-opus-5-5',
+    anthropicModel: 'claude-opus-5-6',
     anthropicEffort: 'medium',
-    anthropicFallback: 'claude-opus-4-6',
+    anthropicFallback: 'claude-opus-5-5',
     modelTier: 'MEDIUM'
   };
 }
